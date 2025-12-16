@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dalhousie Trip Birthday</title>
+
+<style>
+* { box-sizing: border-box; margin:0; padding:0; }
+body, html { height: 100%; font-family: 'Arial', sans-serif; overflow: hidden; }
+
+.stage-wrapper { position: relative; width: 100%; height: 100%; }
+
+.stage {
+  width: 100%;
+  height: 100%;
+  padding: 40px;
+  text-align: center;
+  position: relative;
+}
+
+/* 🎉 Animated Title */
+.animated-title {
+  color: #fff;
+  font-size: 2.8em;
+  margin-bottom: 20px;
+  text-shadow: 0 0 10px #ff9de2, 0 0 25px #ff4fd8;
+  animation: glow 2s infinite alternate, bounce 2s infinite;
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 10px #ff9de2; }
+  to { text-shadow: 0 0 30px #ff4fd8; }
+}
+
+@keyframes bounce {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.cake { font-size: 1.5em; }
+
+input[type="text"] {
+  padding: 15px 20px;
+  font-size: 1.2em;
+  border-radius: 10px;
+  border: 2px solid #333;
+  margin-right: 10px;
+  text-align: center;
+}
+
+button {
+  padding: 15px 30px;
+  font-size: 1.3em;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: transform 0.3s, background 0.3s;
+}
+
+#goBtn { background-color: #ff6f61; color: white; }
+#startBtn { background-color: #4CAF50; color: white; }
+#memoryStart { background-color: #ffb347; color: white; }
+.nextBtn, .prevBtn { background-color: #1E90FF; color:white; margin: 10px; }
+
+button:hover { transform: scale(1.05); filter: brightness(1.2); }
+
+video { max-width: 90%; border-radius: 10px; margin-top: 20px; }
+#memoryImg { max-width: 90%; max-height: 60%; border-radius: 15px; margin-top: 20px; box-shadow: 0 0 15px #000; }
+
+#finalStage {
+  background-color: #ff69b4;
+  color: white;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
+
+/* ⏳ Countdown */
+#countdownScreen {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, #000 40%, #12002b);
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  z-index: 9999;
+}
+
+#countdownNumber {
+  font-size: 100px;
+  font-weight: bold;
+  margin-top: 20px;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* 🎈 Balloons */
+.balloon {
+  position: absolute;
+  width: 50px;
+  height: 70px;
+  border-radius: 50%;
+  bottom: -100px;
+  animation: rise linear infinite;
+}
+
+@keyframes rise {
+  0% { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(-120vh) rotate(360deg); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="stage-wrapper">
+
+  <!-- Stage 1 -->
+  <div class="stage" id="stage1" style="background:url('background.jpg') center/cover;">
+    <h1 id="stage1Header" class="animated-title"></h1>
+    <input type="text" id="firstName" placeholder="Enter your first name">
+    <button id="goBtn">GO</button>
+  </div>
+
+  <!-- Stage 2 -->
+  <div class="stage" id="stage2" style="display:none; background:url('background.jpg') center/cover;">
+    <h1 id="greetName">Happy Birthday!</h1>
+    <button id="startBtn">Can we start?</button>
+  </div>
+
+  <!-- Stage 3 -->
+  <div class="stage" id="stage3" style="display:none; background:pink;">
+    <video id="birthdayVideo" controls>
+      <source src="video.mp4" type="video/mp4">
+    </video>
+    <button id="memoryStart">Memory Start</button>
+  </div>
+
+  <!-- Stage 4 -->
+  <div class="stage" id="stage4" style="display:none; background:black;">
+    <img id="memoryImg" src="mem1.jpg">
+    <div>
+      <button class="prevBtn">Previous</button>
+      <button class="nextBtn">Next</button>
+    </div>
+  </div>
+
+  <!-- Stage 5 -->
+  <div class="stage" id="finalStage" style="display:none;">
+    <h1>Wish you a good day! 🎉</h1>
+  </div>
+</div>
+
+<div id="countdownScreen">
+  <h1>Loading surprise in</h1>
+  <div id="countdownNumber">5</div>
+</div>
+
+<div id="balloonsContainer"></div>
+
+<script>
+// 🎈 Balloons
+function createBalloons(n=15){
+  const c=document.getElementById('balloonsContainer');
+  c.innerHTML='';
+  for(let i=0;i<n;i++){
+    const b=document.createElement('div');
+    b.className='balloon';
+    b.style.left=Math.random()*90+'%';
+    b.style.background=`hsl(${Math.random()*360},70%,60%)`;
+    b.style.animationDuration=8+Math.random()*5+'s';
+    c.appendChild(b);
+  }
+}
+createBalloons();
+
+// Stage switch
+function goToStage(i){
+  document.querySelectorAll('.stage').forEach((s,idx)=>{
+    s.style.display = idx===i ? 'block':'none';
+  });
+}
+
+// ⌨️ Typing animation
+const titleText = "Happy Birthday dear Bestie 🎂";
+let charIndex = 0;
+const titleEl = document.getElementById('stage1Header');
+
+function typeTitle(){
+  if(charIndex < titleText.length){
+    titleEl.textContent += titleText.charAt(charIndex);
+    charIndex++;
+    setTimeout(typeTitle, 80);
+  }
+}
+typeTitle();
+
+// ⏳ Countdown
+function startCountdown(){
+  let c=5;
+  document.getElementById('countdownNumber').textContent=c;
+  document.getElementById('countdownScreen').style.display='flex';
+
+  const t=setInterval(()=>{
+    c--;
+    document.getElementById('countdownNumber').textContent=c;
+    if(c===0){
+      clearInterval(t);
+      document.getElementById('countdownScreen').style.display='none';
+      goToStage(1);
+    }
+  },1000);
+}
+
+// GO
+document.getElementById('goBtn').onclick=()=>{
+  const name=document.getElementById('firstName').value||'';
+  document.getElementById('greetName').textContent=`Happy Birthday, ${name}! 🎂`;
+  startCountdown();
+};
+
+// Stage 2 → 3
+document.getElementById('startBtn').onclick=()=>{
+  goToStage(2);
+  document.getElementById('birthdayVideo').play();
+};
+
+// Video → Memories
+document.getElementById('birthdayVideo').onended=()=>goToStage(3);
+
+// Memories
+const imgs=['mem1.jpg','mem2.jpg','mem3.jpg','mem4.jpg','mem5.jpg'];
+let idx=0;
+const img=document.getElementById('memoryImg');
+
+document.querySelector('.nextBtn').onclick=()=>{
+  if(idx<imgs.length-1) img.src=imgs[++idx];
+  else goToStage(4);
+};
+document.querySelector('.prevBtn').onclick=()=>{
+  if(idx>0) img.src=imgs[--idx];
+};
+
+document.getElementById('memoryStart').onclick=()=>{
+  goToStage(3);
+  document.getElementById('birthdayVideo').pause();
+};
+</script>
+
+</body>
+</html>
